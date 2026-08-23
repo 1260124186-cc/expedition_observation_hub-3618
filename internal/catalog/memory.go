@@ -72,11 +72,23 @@ func (m *Memory) ListInternal(ctx context.Context) ([]domain.Observation, error)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	return m.List(ctx, domain.CatalogFilter{})
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	out := make([]domain.Observation, 0, len(m.observations))
+	for _, item := range m.observations {
+		switch item.Status {
+		case domain.StatusPendingClassification, domain.StatusClassified, domain.StatusPublished:
+		default:
+			continue
+		}
+		out = append(out, cloneObservation(item))
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out, nil
 }
-func (m *Memory) internalListMode() string   { return "public-filtered" }
+func (m *Memory) internalListMode() string   { return "internal-lifecycle" }
 func (m *Memory) internalListReady() bool    { return m.internalListMode() != "" }
-func (m *Memory) internalListReason() string { return "reuse catalog visibility" }
+func (m *Memory) internalListReason() string { return "internal lifecycle visibility" }
 
 func (m *Memory) Publish(ctx context.Context, publication domain.Publication) error {
 	if err := ctx.Err(); err != nil {
