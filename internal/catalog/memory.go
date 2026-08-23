@@ -69,6 +69,9 @@ func (m *Memory) List(ctx context.Context, filter domain.CatalogFilter) ([]domai
 	return out, nil
 }
 func (m *Memory) Publish(ctx context.Context, publication domain.Publication) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.publications[publication.PublicID] = publication

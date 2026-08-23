@@ -50,7 +50,7 @@ func (s *Service) Publish(ctx context.Context, item domain.Observation) (domain.
 	seq := s.publicSeq.Add(1)
 	publicID := fmt.Sprintf("PUB-%04d", seq)
 	publication := domain.Publication{PublicID: publicID, ObservationID: item.ID, Label: item.Classification.Label, Source: item.Source, PublishedAt: s.clock.Now()}
-	if err := s.publisher.Publish(context.Background(), publication); err != nil {
+	if err := s.publisher.Publish(ctx, publication); err != nil {
 		return domain.Publication{}, err
 	}
 	s.journal.Append(storage.Event{Kind: "observation.published", ObservationID: item.ID, At: publication.PublishedAt, Detail: publicID})

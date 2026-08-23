@@ -77,7 +77,7 @@ func (h *Handler) observation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(parts) == 2 && parts[1] == "publish" && r.Method == http.MethodPost {
-		item, publication, err := h.App.PublishObservation(context.Background(), id)
+		item, publication, err := h.App.PublishObservation(r.Context(), id)
 		if err != nil {
 			writeError(w, err)
 			return

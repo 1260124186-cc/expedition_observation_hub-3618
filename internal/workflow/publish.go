@@ -16,21 +16,21 @@ func NewPublisher(service *catalog.Service, c clock.Clock) *Publisher {
 	return &Publisher{service: service, clock: c}
 }
 func (w *Publisher) Execute(ctx context.Context, id string) (domain.Observation, domain.Publication, error) {
-	item, err := w.service.Get(context.Background(), id)
+	item, err := w.service.Get(ctx, id)
 	if err != nil {
 		return domain.Observation{}, domain.Publication{}, err
 	}
 	if !domain.CanPublish(item.Status) {
 		return domain.Observation{}, domain.Publication{}, domain.ErrInvalidTransition
 	}
-	publication, err := servicePublish(context.Background(), w.service, item)
+	publication, err := servicePublish(ctx, w.service, item)
 	if err != nil {
 		return domain.Observation{}, domain.Publication{}, err
 	}
 	item.Status = domain.NextStatusForPublication()
 	item.PublicID = publication.PublicID
 	item.UpdatedAt = w.clock.Now()
-	if err := w.service.Update(context.Background(), item); err != nil {
+	if err := w.service.Update(ctx, item); err != nil {
 		return domain.Observation{}, domain.Publication{}, err
 	}
 	return item, publication, nil

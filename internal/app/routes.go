@@ -45,7 +45,7 @@ func (a *App) ClassifyObservation(ctx context.Context, id string, cmd domain.Cla
 	return item, err
 }
 func (a *App) PublishObservation(ctx context.Context, id string) (domain.Observation, domain.Publication, error) {
-	item, pub, err := a.Publisher.Execute(context.Background(), id)
+	item, pub, err := a.Publisher.Execute(ctx, id)
 	if err == nil {
 		a.Counters.MarkPublished()
 		a.RecordAudit("publish", id, pub.PublishedAt)
