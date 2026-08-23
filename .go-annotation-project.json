@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "expedition-observation-hub",
+  "summary": "离线科研考察观测资料接收、分类、发布与检索服务",
+  "user_roles": ["现场采集员", "研究协调员", "资料管理员", "研究人员"],
+  "entities": ["observation", "classification", "publication", "journal-entry"],
+  "workflows": [
+    {"id":"intake-observation","name":"接收观测","actor":"现场采集员","entry":"POST /v1/observations","steps":["解析请求","校验并写入待分类观测"],"success":"返回待分类观测","failure":"非法字段或重复标识返回错误","verification":"POST 后 GET 详情"},
+    {"id":"classify-observation","name":"分类观测","actor":"研究协调员","entry":"POST /v1/observations/{id}/classify","steps":["读取观测","校验分类并推进状态"],"success":"观测变为 classified","failure":"状态或标签不合法返回错误","verification":"分类接口与详情查询"},
+    {"id":"publish-observation","name":"发布观测","actor":"资料管理员","entry":"POST /v1/observations/{id}/publish","steps":["检查分类","写入公开目录"],"success":"返回公开编号","failure":"未分类观测不能发布","verification":"发布后查询目录"},
+    {"id":"search-catalog","name":"检索目录","actor":"研究人员","entry":"GET /v1/catalog?label=...","steps":["读取公开条目","按过滤条件排序"],"success":"返回匹配条目","failure":"非法过滤字段返回错误","verification":"标签过滤查询"}
+  ],
+  "module_plan": [
+    {"package":"internal/domain","responsibility":"实体、状态与领域错误","workflow_ids":["intake-observation","classify-observation","publish-observation","search-catalog"]},
+    {"package":"internal/catalog","responsibility":"观测与公开目录存储服务","workflow_ids":["intake-observation","publish-observation","search-catalog"]},
+    {"package":"internal/workflow","responsibility":"接收、分类、发布业务编排","workflow_ids":["intake-observation","classify-observation","publish-observation"]},
+    {"package":"internal/transport","responsibility":"HTTP 解码、路由和响应","workflow_ids":["intake-observation","classify-observation","publish-observation","search-catalog"]},
+    {"package":"internal/queue","responsibility":"异步事件处理","workflow_ids":["publish-observation"]},
+    {"package":"internal/storage","responsibility":"快照与事件日志","workflow_ids":["intake-observation","classify-observation","publish-observation"]}
+  ],
+  "interfaces": [
+    {"name":"intake API","workflow_ids":["intake-observation"]},
+    {"name":"classification API","workflow_ids":["classify-observation"]},
+    {"name":"publication API","workflow_ids":["publish-observation"]},
+    {"name":"catalog API","workflow_ids":["search-catalog"]}
+  ]
+}
