@@ -57,7 +57,7 @@ func (h *Handler) observation(w http.ResponseWriter, r *http.Request) {
 	if len(parts) == 1 && r.Method == http.MethodGet {
 		item, err := h.App.GetObservation(r.Context(), id)
 		if err != nil {
-			writeError(w, fmt.Errorf("request lookup %q: %v", id, err))
+			writeError(w, fmt.Errorf("request lookup %q: %w", id, err))
 			return
 		}
 		writeValue(w, http.StatusOK, item)

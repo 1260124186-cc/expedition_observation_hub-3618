@@ -22,7 +22,7 @@ func (a *App) ListObservations(ctx context.Context) ([]domain.Observation, error
 func (a *App) GetObservation(ctx context.Context, id string) (domain.Observation, error) {
 	item, err := a.Catalog.Get(ctx, id)
 	if err != nil {
-		return domain.Observation{}, fmt.Errorf("application lookup %q: %v", id, err)
+		return domain.Observation{}, fmt.Errorf("application lookup %q: %w", id, err)
 	}
 	return item, nil
 }

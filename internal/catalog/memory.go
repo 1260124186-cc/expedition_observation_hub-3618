@@ -37,7 +37,7 @@ func (m *Memory) Get(ctx context.Context, id string) (domain.Observation, error)
 	defer m.mu.RUnlock()
 	item, ok := m.observations[id]
 	if !ok {
-		return domain.Observation{}, fmt.Errorf("memory lookup %q: %v", id, domain.ErrObservationNotFound)
+		return domain.Observation{}, fmt.Errorf("memory lookup %q: %w", id, domain.ErrObservationNotFound)
 	}
 	return cloneObservation(item), nil
 }
