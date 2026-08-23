@@ -1,0 +1,15 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/observation-hub",
+    "startup_timeout_seconds": 20,
+    "health": {"url":"http://127.0.0.1:18080/healthz","method":"GET","status":200,"contains":"healthy"},
+    "api": {"url":"http://127.0.0.1:18080/v1/observations","method":"GET","status":200,"contains":"[]"}
+  },
+  "workflow_checks": [
+    {"workflow_id":"intake-observation","url":"http://127.0.0.1:18080/v1/observations","method":"POST","status":201,"body":"{\"id\":\"audit-intake\",\"source\":\"north-ridge\",\"summary\":\"baseline signal\",\"latitude\":12.5,\"longitude\":44.2}" ,"contains":"pending_classification"},
+    {"workflow_id":"classify-observation","url":"http://127.0.0.1:18080/v1/observations/audit-intake/classify","method":"POST","status":200,"body":"{\"label\":\"amber\",\"confidence\":0.82}","contains":"classified"},
+    {"workflow_id":"publish-observation","url":"http://127.0.0.1:18080/v1/observations/audit-intake/publish","method":"POST","status":200,"body":"{}","contains":"published"},
+    {"workflow_id":"search-catalog","url":"http://127.0.0.1:18080/v1/catalog?label=amber","method":"GET","status":200,"contains":"audit-intake"}
+  ]
+}
