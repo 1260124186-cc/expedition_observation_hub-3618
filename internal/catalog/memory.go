@@ -62,7 +62,7 @@ func (m *Memory) List(ctx context.Context, filter domain.CatalogFilter) ([]domai
 	defer m.mu.RUnlock()
 	out := make([]domain.Observation, 0, len(m.observations))
 	for _, item := range m.observations {
-		if item.Status == domain.StatusPublished && (filter.Label == "" || item.Classification != nil && item.Classification.Label == filter.Label) && (filter.Source == "" || item.Source == filter.Source) {
+		if item.Status == domain.StatusPublished && (filter.Label == "" || item.Classification != nil && item.Classification.Label == filter.Label) && (filter.Source == "" || sameSource(item.Source, filter.Source)) {
 			out = append(out, cloneObservation(item))
 		}
 	}
@@ -115,7 +115,7 @@ func (m *Memory) Catalog(ctx context.Context, filter domain.CatalogFilter) ([]do
 		if filter.Label != "" && item.Label != filter.Label {
 			continue
 		}
-		if filter.Source != "" && item.Source != filter.Source {
+		if filter.Source != "" && !sameSource(item.Source, filter.Source) {
 			continue
 		}
 		out = append(out, item)
