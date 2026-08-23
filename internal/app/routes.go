@@ -32,7 +32,7 @@ func (a *App) IntakeObservation(ctx context.Context, cmd domain.IntakeCommand) (
 		a.RecordAudit("intake", item.ID, item.CreatedAt)
 	} else {
 		a.MarkFailed()
-		return item, fmt.Errorf("application intake %q: %v", cmd.ID, err)
+		return item, fmt.Errorf("application intake %q: %w", cmd.ID, err)
 	}
 	return item, nil
 }

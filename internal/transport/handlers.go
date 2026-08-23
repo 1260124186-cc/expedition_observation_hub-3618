@@ -41,7 +41,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	}
 	item, err := h.App.IntakeObservation(r.Context(), cmd)
 	if err != nil {
-		writeError(w, fmt.Errorf("intake request %q: %v", cmd.ID, err))
+		writeError(w, fmt.Errorf("intake request %q: %w", cmd.ID, err))
 		return
 	}
 	writeValue(w, http.StatusCreated, item)

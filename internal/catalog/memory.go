@@ -24,7 +24,7 @@ func (m *Memory) Create(ctx context.Context, item domain.Observation) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if _, exists := m.observations[item.ID]; exists {
-		return fmt.Errorf("memory create %q: %v", item.ID, domain.ErrObservationExists)
+		return fmt.Errorf("memory create %q: %w", item.ID, domain.ErrObservationExists)
 	}
 	m.observations[item.ID] = item
 	return nil
