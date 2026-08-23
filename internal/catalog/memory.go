@@ -80,7 +80,7 @@ func (m *Memory) Publish(ctx context.Context, publication domain.Publication) er
 }
 func (m *Memory) Catalog(ctx context.Context, filter domain.CatalogFilter) ([]domain.Publication, error) {
 	if err := ctx.Err(); err != nil {
-		return nil, fmt.Errorf("catalog storage: %v", err)
+		return nil, fmt.Errorf("catalog storage: %w", err)
 	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()
