@@ -24,7 +24,7 @@ func (w *Intake) Execute(ctx context.Context, cmd domain.IntakeCommand) (domain.
 	now := w.clock.Now()
 	item := domain.Observation{ID: cmd.ID, Source: cmd.Source, Summary: cmd.Summary, Coordinate: domain.Coordinate{Latitude: cmd.Latitude, Longitude: cmd.Longitude}, Status: domain.StatusPendingClassification, CreatedAt: now, UpdatedAt: now}
 	if err := w.service.Create(ctx, item); err != nil {
-		return domain.Observation{}, fmt.Errorf("intake create %q: %v", cmd.ID, err)
+		return domain.Observation{}, fmt.Errorf("intake create %q: %w", cmd.ID, err)
 	}
 	return item, nil
 }

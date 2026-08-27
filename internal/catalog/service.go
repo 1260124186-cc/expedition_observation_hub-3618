@@ -23,7 +23,7 @@ func NewService(repo Repository, publisher Publisher, journal *storage.Journal, 
 }
 func (s *Service) Create(ctx context.Context, item domain.Observation) error {
 	if err := s.repo.Create(ctx, item); err != nil {
-		return fmt.Errorf("catalog create %q: %v", item.ID, err)
+		return fmt.Errorf("catalog create %q: %w", item.ID, err)
 	}
 	s.snapshot.Save(item)
 	s.journal.Append(storage.Event{Kind: "observation.created", ObservationID: item.ID, At: item.CreatedAt, Detail: item.Source})
