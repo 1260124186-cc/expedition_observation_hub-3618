@@ -96,6 +96,10 @@ func (h *Handler) catalog(w http.ResponseWriter, r *http.Request) {
 	}
 	items, err := h.App.CatalogEntries(r.Context(), filter)
 	if err != nil {
+		if r.Context().Err() != nil {
+			writeError(w, r.Context().Err())
+			return
+		}
 		writeError(w, err)
 		return
 	}

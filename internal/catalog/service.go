@@ -59,7 +59,7 @@ func (s *Service) Publish(ctx context.Context, item domain.Observation) (domain.
 func (s *Service) Catalog(ctx context.Context, filter domain.CatalogFilter) ([]domain.Publication, error) {
 	items, err := s.publisher.Catalog(ctx, filter)
 	if err != nil {
-		return nil, fmt.Errorf("catalog service: %v", err)
+		return nil, fmt.Errorf("catalog service: %w", err)
 	}
 	return items, nil
 }
