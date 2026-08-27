@@ -32,7 +32,7 @@ func (s *Service) Create(ctx context.Context, item domain.Observation) error {
 func (s *Service) Get(ctx context.Context, id string) (domain.Observation, error) {
 	item, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return domain.Observation{}, fmt.Errorf("catalog lookup %q: %v", id, err)
+		return domain.Observation{}, fmt.Errorf("catalog lookup %q: %w", id, err)
 	}
 	return item, nil
 }
